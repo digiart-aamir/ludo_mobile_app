@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ludomobileapp.LudoEngineTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-12T08:26:31.377Z" hostname="192.168.1.8" time="0.084">
+  <properties/>
+  <testcase name="testRollDice_rollingNonSixWithAllTokensAtHome_hasNoMovableTokens" classname="com.example.ludomobileapp.LudoEngineTest" time="0.046"/>
+  <testcase name="testWinningCondition" classname="com.example.ludomobileapp.LudoEngineTest" time="0.004"/>
+  <testcase name="testRollDice_rollingSixAllowsExitHome" classname="com.example.ludomobileapp.LudoEngineTest" time="0.002"/>
+  <testcase name="testInitGame_createsCorrectInitialState" classname="com.example.ludomobileapp.LudoEngineTest" time="0.001"/>
+  <testcase name="testMoveToken_captureOpponentToken" classname="com.example.ludomobileapp.LudoEngineTest" time="0.027"/>
+  <testcase name="testMoveToken_tokenExitsHomeOnSix" classname="com.example.ludomobileapp.LudoEngineTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
