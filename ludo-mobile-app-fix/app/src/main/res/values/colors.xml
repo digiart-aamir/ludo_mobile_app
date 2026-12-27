@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <!-- Royal table palette, mirrored in ui/theme/Color.kt -->
+    <color name="felt_center">#16665A</color>
+    <color name="felt_base">#0B3D36</color>
+    <color name="felt_edge">#05231F</color>
+    <color name="walnut_dark">#2E170C</color>
+    <color name="walnut">#5A2E18</color>
+    <color name="walnut_light">#7B4423</color>
+    <color name="brass_dark">#8A5A16</color>
+    <color name="brass">#D9A441</color>
+    <color name="brass_light">#F3CF7A</color>
+    <color name="ivory">#FFF3D6</color>
+    <color name="cream">#F4DFB2</color>
+    <color name="ink">#2A1A10</color>
+    <color name="ludo_red">#C62836</color>
+    <color name="ludo_green">#178A50</color>
+    <color name="ludo_yellow">#E8A90C</color>
+    <color name="ludo_blue">#1D65B7</color>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Felt from the first frame, so launch never flashes white. -->
+    <style name="Theme.LudoMobileApp" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/felt_edge</item>
+        <item name="android:statusBarColor">@color/felt_edge</item>
+        <item name="android:navigationBarColor">@color/felt_edge</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
