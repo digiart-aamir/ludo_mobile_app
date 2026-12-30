@@ -20,7 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -45,6 +45,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ludomobileapp.model.GameState
@@ -112,25 +113,25 @@ fun GameScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .padding(horizontal = 8.dp, vertical = 6.dp)
         ) {
             // Walnut top rail.
             WoodPanel(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(60.dp)
+                    .height(56.dp)
                     .shadow(10.dp, RoundedCornerShape(18.dp)),
                 corner = 18.dp
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(3.dp)
-                        .border(1.5.dp, Brass.copy(alpha = 0.8f), RoundedCornerShape(15.dp))
+                        .padding(2.dp)
+                        .border(1.5.dp, Brass.copy(alpha = 0.8f), RoundedCornerShape(16.dp))
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp)
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp)
                 ) {
                     BrassRoundButton(
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
@@ -138,7 +139,7 @@ fun GameScreen(
                         onClick = { showExitDialog = true }
                     )
 
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(2.dp))
 
                     BrassRoundButton(
                         icon = Icons.Default.Settings,
@@ -146,10 +147,10 @@ fun GameScreen(
                         onClick = { showSettingsDialog = true }
                     )
 
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(2.dp))
 
                     BrassRoundButton(
-                        icon = Icons.Default.HelpOutline,
+                        icon = Icons.AutoMirrored.Filled.HelpOutline,
                         contentDescription = "Rules",
                         onClick = { showRulesDialog = true }
                     )
@@ -163,12 +164,12 @@ fun GameScreen(
                             style = TextStyle(
                                 fontFamily = FontFamily.SansSerif,
                                 fontWeight = FontWeight.Black,
-                                fontSize = 16.sp,
+                                fontSize = 15.sp,
                                 letterSpacing = 2.sp,
                                 brush = Brush.verticalGradient(
                                     listOf(Color.White, Ivory, BrassLight, Brass)
                                 ),
-                                shadow = Shadow(Color.Black.copy(alpha = 0.7f), Offset(0f, 2.5f), 2f)
+                                shadow = Shadow(Color.Black.copy(alpha = 0.7f), Offset(0f, 2f), 2f)
                             )
                         )
                         Text(
@@ -190,7 +191,7 @@ fun GameScreen(
                         onClick = { showChatDialog = true }
                     )
 
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(2.dp))
 
                     BrassRoundButton(
                         icon = Icons.Default.Refresh,
@@ -200,16 +201,16 @@ fun GameScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(9.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             // Cream status plaque, pinned with brass studs.
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp)
-                    .heightIn(min = 40.dp)
-                    .shadow(6.dp, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 2.dp)
+                    .heightIn(min = 38.dp)
+                    .shadow(5.dp, RoundedCornerShape(14.dp))
                     .clip(RoundedCornerShape(14.dp))
                     .background(Brush.verticalGradient(listOf(Ivory, Cream)))
                     .border(1.5.dp, Brass, RoundedCornerShape(14.dp))
@@ -217,41 +218,43 @@ fun GameScreen(
                 Canvas(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
-                        .padding(start = 10.dp)
-                        .size(11.dp)
+                        .padding(start = 8.dp)
+                        .size(10.dp)
                 ) { drawBrassStud(Offset(size.width / 2f, size.height / 2f), size.minDimension / 2f) }
                 Canvas(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(end = 10.dp)
-                        .size(11.dp)
+                        .padding(end = 8.dp)
+                        .size(10.dp)
                 ) { drawBrassStud(Offset(size.width / 2f, size.height / 2f), size.minDimension / 2f) }
                 Text(
                     text = displayStatus,
                     color = Ink,
-                    fontSize = 13.sp,
+                    fontSize = 12.5.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 30.dp, vertical = 8.dp)
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 22.dp, vertical = 6.dp)
                 )
             }
 
             if (isOnline && gameState.gameStatus == GameStatus.PLAYING) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = if (isMyTurn) {
                         "YOUR TURN"
                     } else {
                         "WAITING FOR ${currentPlayer?.name?.uppercase() ?: "PLAYER"}..."
                     },
-                    fontSize = 12.sp,
+                    fontSize = 11.5.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 2.sp,
                     color = if (isMyTurn) BrassLight else Cream.copy(alpha = 0.8f)
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Top corners: red and green.
             Row(
@@ -264,7 +267,7 @@ fun GameScreen(
                     activeTaunt = if (currentPlayer?.color == PlayerColor.RED) activeTaunt else null,
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 PlayerSlot(
                     player = gameState.players.firstOrNull { it.color == PlayerColor.GREEN },
                     isActive = currentPlayer?.color == PlayerColor.GREEN,
@@ -273,7 +276,7 @@ fun GameScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             LudoBoard(
                 gameState = gameState,
@@ -281,7 +284,7 @@ fun GameScreen(
                 modifier = Modifier.weight(1f)
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Bottom corners: blue and yellow.
             Row(
@@ -294,7 +297,7 @@ fun GameScreen(
                     activeTaunt = if (currentPlayer?.color == PlayerColor.BLUE) activeTaunt else null,
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 PlayerSlot(
                     player = gameState.players.firstOrNull { it.color == PlayerColor.YELLOW },
                     isActive = currentPlayer?.color == PlayerColor.YELLOW,
@@ -303,7 +306,7 @@ fun GameScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             DiceView(
                 diceValue = gameState.diceValue,
@@ -386,8 +389,8 @@ fun GameScreen(
 private fun PlayerSlot(
     player: Player?,
     isActive: Boolean,
-    activeTaunt: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    activeTaunt: String? = null
 ) {
     if (player == null) {
         Spacer(modifier = modifier)
@@ -404,7 +407,7 @@ private fun PlayerSlot(
     }
 }
 
-/** Brass coin button in the top rail; the touch target stays 44dp. */
+/** Brass coin button in the top rail; touch target 40dp. */
 @Composable
 private fun BrassRoundButton(
     icon: ImageVector,
@@ -414,15 +417,15 @@ private fun BrassRoundButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(44.dp)
+            .size(40.dp)
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(38.dp)
-                .shadow(5.dp, CircleShape)
+                .size(34.dp)
+                .shadow(4.dp, CircleShape)
                 .clip(CircleShape)
                 .background(Brush.verticalGradient(listOf(BrassLight, Brass, BrassDark)))
                 .border(1.5.dp, BrassDark, CircleShape)
@@ -431,7 +434,7 @@ private fun BrassRoundButton(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = Ink,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
     }

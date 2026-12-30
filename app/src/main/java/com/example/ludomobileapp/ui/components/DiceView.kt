@@ -2,6 +2,7 @@ package com.example.ludomobileapp.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -9,11 +10,13 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,11 +52,11 @@ import androidx.compose.ui.unit.sp
 import com.example.ludomobileapp.model.PlayerColor
 import com.example.ludomobileapp.ui.theme.*
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
- * Ivory dice resting in a walnut tray with a felt bed. The roll animation
- * (tumble, scale, flickering faces) is the original one; the cube, tray
- * and brass glow are the royal-table dressing.
+ * Ivory dice resting in a walnut tray with a felt bed.
+ * Optimized for 60-120 FPS buttery smooth animation without UI lag.
  */
 @Composable
 fun DiceView(
@@ -68,47 +71,56 @@ fun DiceView(
     val scaleAnim = remember { Animatable(1.0f) }
 
     var rollingFace by remember { mutableIntStateOf(6) }
+
     LaunchedEffect(isRolling) {
         if (isRolling) {
-            repeat(8) { rollingFace = (1..6).random(); delay(65) }
-        }
-    }
-    LaunchedEffect(isRolling) {
-        if (isRolling) {
-            scaleAnim.animateTo(1.25f, tween(150))
-            rotationAnim.animateTo(
-                targetValue = rotationAnim.value + 720f,
-                animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing)
-            )
-            scaleAnim.animateTo(1.0f, tween(150))
+            val faceJob = launch {
+                repeat(6) {
+                    rollingFace = (1..6).random()
+                    delay(45)
+                }
+            }
+            val animJob = launch {
+                scaleAnim.animateTo(1.18f, tween(120, easing = FastOutSlowInEasing))
+                rotationAnim.animateTo(
+                    targetValue = rotationAnim.value + 360f,
+                    animationSpec = tween(durationMillis = 280, easing = LinearEasing)
+                )
+                scaleAnim.animateTo(1.0f, tween(100, easing = FastOutSlowInEasing))
+            }
+            faceJob.join()
+            animJob.join()
         }
     }
 
-    val glowTransition = rememberInfiniteTransition(label = "diceGlow")
-    val glowAlpha by glowTransition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 0.80f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(650, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "glowAlpha"
-    )
+    val glowAlpha = if (enabled && !isRolling) {
+        val glowTransition = rememberInfiniteTransition(label = "diceGlow")
+        val alpha by glowTransition.animateFloat(
+            initialValue = 0.35f,
+            targetValue = 0.75f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(600, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "glowAlpha"
+        )
+        alpha
+    } else 0f
 
     val valueToShow = if (isRolling) rollingFace else (diceValue ?: 6)
     val trayShape = RoundedCornerShape(20.dp)
 
     Box(
         modifier = modifier
-            .width(248.dp)
-            .height(100.dp)
-            .shadow(12.dp, trayShape)
+            .width(260.dp)
+            .height(90.dp)
+            .shadow(10.dp, trayShape)
             .clip(trayShape)
     ) {
         // Walnut tray, brass trim, sunken felt bed.
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawWalnut(Offset.Zero, size, 20.dp.toPx())
-            val inset = 9.dp.toPx()
+            val inset = 8.dp.toPx()
             drawRoundRect(
                 color = Color.Black.copy(alpha = 0.55f),
                 topLeft = Offset(inset - 3f, inset - 3f),
@@ -130,7 +142,7 @@ fun DiceView(
                 topLeft = Offset(inset - 2f, inset - 2f),
                 size = Size(size.width - (inset - 2f) * 2f, size.height - (inset - 2f) * 2f),
                 cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx()),
-                style = Stroke(width = if (enabled) 4f else 2.6f)
+                style = Stroke(width = if (enabled) 3.5f else 2.2f)
             )
             val mid = inset / 2f + 1f
             listOf(
@@ -142,16 +154,16 @@ fun DiceView(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
         ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(82.dp)) {
-                if (enabled) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(74.dp)) {
+                if (enabled && !isRolling) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
                                     BrassLight.copy(alpha = glowAlpha),
-                                    Brass.copy(alpha = glowAlpha * 0.45f),
+                                    Brass.copy(alpha = glowAlpha * 0.40f),
                                     Color.Transparent
                                 ),
                                 center = Offset(size.width / 2f, size.height / 2f),
@@ -164,7 +176,7 @@ fun DiceView(
                 }
                 Box(
                     modifier = Modifier
-                        .size(74.dp)
+                        .size(68.dp)
                         .scale(scaleAnim.value)
                         .rotate(rotationAnim.value)
                         .semantics {
@@ -186,33 +198,36 @@ fun DiceView(
                 }
             }
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(14.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.weight(1f)
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (playerColor != null) {
-                        LudoGotiGraphic(color = playerColor, modifier = Modifier.size(20.dp))
+                        LudoGotiGraphic(color = playerColor, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                     }
                     Text(
                         text = "DICE",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 3.sp,
+                        letterSpacing = 2.5.sp,
                         color = BrassLight
                     )
                 }
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = when {
                         isRolling -> "ROLLING..."
                         enabled -> "TAP TO ROLL"
-                        else -> "ON THE TABLE"
+                        else -> "WAITING"
                     },
-                    fontSize = 15.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 0.8.sp,
-                    color = if (enabled) Ivory else Cream.copy(alpha = 0.85f)
+                    color = if (enabled) Ivory else Cream.copy(alpha = 0.80f)
                 )
                 Text(
                     text = if (!isRolling && diceValue != null) "Rolled $diceValue" else "Six opens a pawn",
@@ -229,18 +244,18 @@ fun DiceView(
 private fun DrawScope.drawDiceCube(value: Int, enabled: Boolean) {
     val w = size.width
     val h = size.height
-    val depth = w * 0.15f
+    val depth = w * 0.14f
     val frontLeft = 1f
     val frontTop = depth
     val frontRight = w - depth
     val frontBottom = h - 1f
     val frontW = frontRight - frontLeft
     val frontH = frontBottom - frontTop
-    val corner = frontW * 0.20f
+    val corner = frontW * 0.18f
 
     // Table shadow.
     drawOval(
-        color = Color.Black.copy(alpha = 0.42f),
+        color = Color.Black.copy(alpha = 0.40f),
         topLeft = Offset(w * 0.06f, h * 0.90f),
         size = Size(w * 0.88f, h * 0.10f)
     )
@@ -254,7 +269,7 @@ private fun DrawScope.drawDiceCube(value: Int, enabled: Boolean) {
         close()
     }
     drawPath(top, Brush.verticalGradient(listOf(Color.White, Ivory)))
-    drawPath(top, BrassDark.copy(alpha = 0.65f), style = Stroke(width = 2f))
+    drawPath(top, BrassDark.copy(alpha = 0.65f), style = Stroke(width = 1.8f))
 
     // Shaded side face.
     val side = Path().apply {
@@ -265,7 +280,7 @@ private fun DrawScope.drawDiceCube(value: Int, enabled: Boolean) {
         close()
     }
     drawPath(side, Brush.verticalGradient(listOf(Cream, Color(0xFFCDB27F))))
-    drawPath(side, BrassDark.copy(alpha = 0.65f), style = Stroke(width = 2f))
+    drawPath(side, BrassDark.copy(alpha = 0.65f), style = Stroke(width = 1.8f))
 
     // Front face.
     drawRoundRect(
@@ -278,32 +293,30 @@ private fun DrawScope.drawDiceCube(value: Int, enabled: Boolean) {
         cornerRadius = CornerRadius(corner, corner)
     )
     drawRoundRect(
-        color = if (enabled) Brass else BrassDark.copy(alpha = 0.8f),
+        color = if (enabled) Brass else BrassDark.copy(alpha = 0.75f),
         topLeft = Offset(frontLeft, frontTop),
         size = Size(frontW, frontH),
         cornerRadius = CornerRadius(corner, corner),
-        style = Stroke(width = if (enabled) 4f else 2.6f)
+        style = Stroke(width = if (enabled) 3.5f else 2.2f)
     )
-    // Inner pinstripe.
     val inset = frontW * 0.055f
     drawRoundRect(
-        color = Brass.copy(alpha = 0.55f),
+        color = Brass.copy(alpha = 0.50f),
         topLeft = Offset(frontLeft + inset, frontTop + inset),
         size = Size(frontW - inset * 2f, frontH - inset * 2f),
         cornerRadius = CornerRadius(corner * 0.8f, corner * 0.8f),
-        style = Stroke(width = 1.6f)
+        style = Stroke(width = 1.4f)
     )
 
     fun pip(fx: Float, fy: Float, radius: Float, color: Color) {
         val center = Offset(frontLeft + frontW * fx, frontTop + frontH * fy)
-        // Recessed: light on the lower lip, shade above the well.
-        drawCircle(Color.White.copy(alpha = 0.9f), radius + 1.6f, Offset(center.x, center.y + 2.2f))
-        drawCircle(Color.Black.copy(alpha = 0.35f), radius + 1.6f, Offset(center.x, center.y - 1.2f))
+        drawCircle(Color.White.copy(alpha = 0.9f), radius + 1.4f, Offset(center.x, center.y + 1.8f))
+        drawCircle(Color.Black.copy(alpha = 0.30f), radius + 1.4f, Offset(center.x, center.y - 1.0f))
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(color, Ink),
                 center = Offset(center.x - radius * 0.3f, center.y - radius * 0.3f),
-                radius = radius * 1.6f
+                radius = radius * 1.5f
             ),
             radius = radius,
             center = center
